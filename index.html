@@ -717,14 +717,16 @@
       <div><label>Après (inactivité)</label><select id="sPhotoIdle" class="sel"><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
     </div>
     <label>Photos</label>
-    <select id="sPhotoSrc" class="sel"><option value="local">Mes photos (enregistrées sur cet appareil)</option><option value="picsum">Belles photos au hasard (Internet)</option></select>
+    <select id="sPhotoSrc" class="sel"><option value="both">Mes photos + photos reçues par e-mail</option><option value="local">Seulement les photos de cet appareil</option><option value="recues">Seulement les photos reçues par e-mail</option><option value="picsum">Belles photos au hasard (Internet)</option></select>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px">
       <button class="btn" id="photoPick" type="button">📷 Ajouter des photos…</button>
       <button class="btn" id="photoClear" type="button">Effacer mes photos</button>
+      <button class="btn" id="photoSync" type="button">🔄 Synchroniser les photos reçues</button>
       <span class="hint" id="photoCount" style="margin:0"></span>
     </div>
     <input type="file" id="photoFile" accept="image/*" multiple style="display:none">
-    <p class="hint">Les photos choisies sont réduites puis gardées uniquement dans ce navigateur, sur cet appareil : elles ne sont envoyées nulle part.</p>
+    <p class="hint" id="cadreAdr"></p>
+    <p class="hint">Les photos choisies sur l'appareil sont réduites puis gardées uniquement dans ce navigateur. Les photos reçues par e-mail sont copiées sur l'appareil une seule fois (le cadre fonctionne ensuite sans connexion).</p>
     <label>Assombrissement : <b id="sPhotoDimV"></b></label>
     <input type="range" id="sPhotoDim" min="0" max="85" step="5" style="padding:0">
     <p class="hint">Mêmes heures de début et de fin = toute la journée. Touchez l'écran pour quitter le cadre photo.</p>
@@ -828,7 +830,7 @@ const DEFAULTS = {
   navApp: 'gmaps',
   carStart: false,
   voice: true,
-  photoOn: false, photoStart: '22:00', photoEnd: '07:00', photoIdle: 5, photoSrc: 'local', photoDim: 30,
+  photoOn: false, photoStart: '22:00', photoEnd: '07:00', photoIdle: 5, photoSrc: 'both', photoDim: 30,
   radioFavs: ['rc', 'inter', 'fip', 'icinord', 'info'],
   lastStation: 'rc',
   show: {},
@@ -1983,23 +1985,55 @@ renderTools();
 /* ================= Cadre photo la nuit ================= */
 let lastAct = Date.now(), frameOn = false, frameTimer = null, frameFlip = false, lastObjUrl = null;
 // Photos de l'appareil : gardées dans la base locale du navigateur (IndexedDB), jamais envoyées.
+// 'photos' = photos choisies sur l'appareil ; 'recues' = photos reçues par e-mail (copie locale, téléchargée une seule fois)
 const PDB = {
   db: null,
   open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, ko) => {
-    const r = indexedDB.open('maison-photos', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('photos', {autoIncrement: true});
+    const r = indexedDB.open('maison-photos', 2);
+    r.onupgradeneeded = () => { const db = r.result;
+      if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', {autoIncrement: true});
+      if (!db.objectStoreNames.contains('recues')) db.createObjectStore('recues', {keyPath: 'did'}); };
     r.onsuccess = () => { this.db = r.result; ok(this.db); }; r.onerror = () => ko(r.error);
   }); },
-  req(mode, fn){ return this.open().then(db => new Promise((ok, ko) => {
-    const st = db.transaction('photos', mode).objectStore('photos'), r = fn(st);
+  req(mode, fn, store){ store = store || 'photos'; return this.open().then(db => new Promise((ok, ko) => {
+    const st = db.transaction(store, mode).objectStore(store), r = fn(st);
     r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error);
   })); },
-  add(rec){ return this.req('readwrite', st => st.add(rec)); },
-  keys(){ return this.req('readonly', st => st.getAllKeys ? st.getAllKeys() : st.openCursor()).then(k => Array.isArray(k) ? k : []); },
-  get(k){ return this.req('readonly', st => st.get(k)); },
-  clear(){ return this.req('readwrite', st => st.clear()); },
-  count(){ return this.req('readonly', st => st.count()); }
+  add(rec, store){ return this.req('readwrite', st => st.add(rec), store); },
+  put(rec, store){ return this.req('readwrite', st => st.put(rec), store); },
+  del(k, store){ return this.req('readwrite', st => st.delete(k), store); },
+  keys(store){ return this.req('readonly', st => st.getAllKeys(), store).then(k => Array.isArray(k) ? k : []); },
+  get(k, store){ return this.req('readonly', st => st.get(k), store); },
+  clear(store){ return this.req('readwrite', st => st.clear(), store); },
+  count(store){ return this.req('readonly', st => st.count(), store); }
 };
+// --- photos reçues par e-mail : synchronisation avec le script Google
+let cadreSyncing = false;
+async function syncCadre(manual){
+  if (cadreSyncing || !cfg.agendaUrl || cfg.photoSrc === 'local' || cfg.photoSrc === 'picsum') { if (manual && !cfg.agendaUrl) toast('Script Google non configuré'); return; }
+  cadreSyncing = true;
+  const base = cfg.agendaUrl + (cfg.agendaUrl.includes('?') ? '&' : '?');
+  try{
+    const j = await getJSON(base + 'cadre=liste&_=' + Date.now());
+    if (!j || !Array.isArray(j.ids)) throw new Error(j && j.events ? 'script Google à mettre à jour' : 'réponse inattendue');
+    if (j.adresse) { cfg.cadreAdr = j.adresse; saveCfg(); }
+    const have = await PDB.keys('recues'), want = new Set(j.ids);
+    for (const k of have) if (!want.has(k)) await PDB.del(k, 'recues');          // photo supprimée du dossier Drive
+    const missing = j.ids.filter(id => !have.includes(id)).slice(0, 25);           // 25 nouvelles photos maximum par passage
+    let n = 0;
+    for (const id of missing){
+      try{
+        const ph = await getJSON(base + 'cadre=photo&id=' + encodeURIComponent(id));
+        if (!ph || !ph.data) continue;
+        const bin = atob(ph.data), buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        await PDB.put({did: id, type: ph.mime || 'image/jpeg', buf: buf.buffer, at: Date.now()}, 'recues'); n++;
+      }catch(e){}
+    }
+    if (manual) toast(n ? n + ' nouvelle' + (n > 1 ? 's' : '') + ' photo' + (n > 1 ? 's' : '') + ' reçue' + (n > 1 ? 's' : '') : 'Aucune nouvelle photo');
+  }catch(e){ if (manual) toast('Photos reçues : ' + e.message); }
+  cadreSyncing = false; refreshPhotoCount();
+}
 const readBuf = blob => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsArrayBuffer(blob); });
 // Réduit une photo (1920 px maximum) avant de l'enregistrer.
 function shrinkPhoto(file){
@@ -2016,10 +2050,15 @@ function shrinkPhoto(file){
   });
 }
 async function refreshPhotoCount(){
-  try { const n = await PDB.count(); $('#photoCount').textContent = n ? n + ' photo' + (n > 1 ? 's' : '') + ' sur cet appareil' : 'Aucune photo enregistrée'; }
-  catch (e) { $('#photoCount').textContent = 'Stockage des photos indisponible sur ce navigateur'; }
+  try {
+    const n = await PDB.count('photos'), r = await PDB.count('recues'), pl = x => x + ' photo' + (x > 1 ? 's' : '');
+    $('#photoCount').textContent = pl(n) + ' de l\'appareil · ' + pl(r) + ' reçue' + (r > 1 ? 's' : '');
+  } catch (e) { $('#photoCount').textContent = 'Stockage des photos indisponible sur ce navigateur'; }
+  $('#cadreAdr').innerHTML = cfg.cadreAdr ? `📧 Envoyez vos photos à <b>${esc(cfg.cadreAdr)}</b>` : '📧 Photos par e-mail : installez la partie « cadre photo » du script Google, puis touchez « Synchroniser ».';
 }
 $('#photoPick').onclick = () => $('#photoFile').click();
+$('#photoSync').onclick = () => { cfg.photoSrc = $('#sPhotoSrc').value === 'local' ? 'both' : $('#sPhotoSrc').value; $('#sPhotoSrc').value = cfg.photoSrc; syncCadre(true); };
+setTimeout(syncCadre, 15000); setInterval(syncCadre, 30 * 60000);   // relève des photos reçues : au démarrage puis toutes les 30 min
 $('#photoFile').onchange = async () => {
   const files = [...$('#photoFile').files]; let ok = 0;
   for (let i = 0; i < files.length; i++){
@@ -2039,9 +2078,12 @@ function inPhotoWindow(){
 async function nextPhotoUrl(){
   if (cfg.photoSrc !== 'picsum'){
     try{
-      const keys = await PDB.keys();
+      const stores = cfg.photoSrc === 'recues' ? ['recues'] : cfg.photoSrc === 'both' ? ['photos', 'recues'] : ['photos'];
+      let keys = [];
+      for (const st of stores) keys = keys.concat((await PDB.keys(st)).map(k => [st, k]));
       if (keys.length){
-        const rec = await PDB.get(keys[Math.floor(Math.random() * keys.length)]);
+        const pick = keys[Math.floor(Math.random() * keys.length)];
+        const rec = await PDB.get(pick[1], pick[0]);
         if (rec && rec.buf){ if (lastObjUrl) setTimeout((u => () => URL.revokeObjectURL(u))(lastObjUrl), 5000);
           lastObjUrl = URL.createObjectURL(new Blob([rec.buf], {type: rec.type || 'image/jpeg'})); return lastObjUrl; }
       }
@@ -2065,7 +2107,7 @@ let frameTimer2 = null, frameForced = false;
 function startFrame(force){
   if (frameOn) return;
   frameOn = true; frameForced = !!force; $('#frame').classList.add('on'); $('#fDim').style.opacity = (cfg.photoDim || 0) / 100;
-  frameClock(); showNextPhoto(); keepAwake();
+  frameClock(); showNextPhoto(); keepAwake(); syncCadre();
   frameTimer = setInterval(frameClock, 1000);        // horloge
   frameTimer2 = setInterval(showNextPhoto, 20000);   // nouvelle photo toutes les 20 s
 }
@@ -2265,7 +2307,7 @@ function fillSettings(c){
   $('#sAgenda').value = c.agendaUrl || '';
   $('#sBusHor').value = c.busHor || ''; $('#sBusMap').value = c.busMap || '';
   $('#sVoice').checked = c.voice !== false; $('#sPhotoOn').checked = !!c.photoOn; $('#sPhotoStart').value = c.photoStart || '22:00'; $('#sPhotoEnd').value = c.photoEnd || '07:00';
-  $('#sPhotoIdle').value = String(c.photoIdle || 5); $('#sPhotoSrc').value = c.photoSrc === 'picsum' ? 'picsum' : 'local'; refreshPhotoCount(); $('#sPhotoDim').value = c.photoDim != null ? c.photoDim : 30; $('#sPhotoDimV').textContent = $('#sPhotoDim').value + ' %';
+  $('#sPhotoIdle').value = String(c.photoIdle || 5); $('#sPhotoSrc').value = ['picsum', 'local', 'recues', 'both'].includes(c.photoSrc) ? c.photoSrc : 'both'; refreshPhotoCount(); $('#sPhotoDim').value = c.photoDim != null ? c.photoDim : 30; $('#sPhotoDimV').textContent = $('#sPhotoDim').value + ' %';
   $('#sHome').value = c.homeAddr || ''; $('#sNavApp').value = c.navApp || 'gmaps'; $('#sCarStart').checked = !!c.carStart;
   const old = cfg; cfg = c; document.querySelectorAll('[data-show]').forEach(i => { i.checked = vis(i.dataset.show); }); cfg = old;
   $('#sCity').value = c.city; $('#sDevice').value = c.device;
