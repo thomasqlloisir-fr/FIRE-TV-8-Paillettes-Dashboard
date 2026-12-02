@@ -323,7 +323,7 @@
   #pview img{max-width:100%;max-height:100%;object-fit:contain}
   #pview .pv{position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center}
   #pvPrev{left:14px;top:50%;margin-top:-28px} #pvNext{right:14px;top:50%;margin-top:-28px}
-  #pvClose{right:14px;top:14px} #pvDel{right:84px;top:14px;font-size:22px}
+  #pvClose{right:14px;top:14px} #pvDel{right:84px;top:14px;font-size:22px} #pvUp{right:154px;top:14px;font-size:22px}
   #pvInfo{position:absolute;left:16px;top:22px;color:#fff;font-size:14px;text-shadow:0 1px 6px #000}
   @media (max-width:760px){ .ggrid{grid-template-columns:repeat(3,1fr)} }
 
@@ -629,7 +629,7 @@
   <main class="page" id="p-photos">
     <section class="card"><h2><span>📷 Photos</span><small id="gCount"></small></h2>
       <div class="gbar">
-        <div class="flt" id="gFilter"><button data-f="all" class="on">Toutes</button><button data-f="recues">Reçues</button><button data-f="photos">Cet appareil</button></div>
+        <div class="flt" id="gFilter"><button data-f="all" class="on">Toutes</button><button data-f="recues">☁️ Partagées</button><button data-f="photos">📱 Cet appareil</button></div>
         <span class="sp"></span>
         <button class="tbtn" id="gAdd">📷 Ajouter</button>
         <button class="tbtn" id="gSync">🔄 Synchroniser</button>
@@ -752,17 +752,18 @@
 
     <h4>Cadre photo la nuit (sur cet appareil)</h4>
     <label class="chk"><input type="checkbox" id="sPhotoOn"> Activer le cadre photo</label>
+    <label class="chk"><input type="checkbox" id="sPhotoShare"> Partager les photos ajoutées depuis cet appareil avec tous mes appareils (dossier Google Drive)</label>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
       <div><label>De</label><input type="time" id="sPhotoStart"></div>
       <div><label>À</label><input type="time" id="sPhotoEnd"></div>
       <div><label>Après (inactivité)</label><select id="sPhotoIdle" class="sel"><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option></select></div>
     </div>
     <label>Photos</label>
-    <select id="sPhotoSrc" class="sel"><option value="both">Mes photos + photos reçues par e-mail</option><option value="local">Seulement les photos de cet appareil</option><option value="recues">Seulement les photos reçues par e-mail</option><option value="picsum">Belles photos au hasard (Internet)</option></select>
+    <select id="sPhotoSrc" class="sel"><option value="both">Toutes : partagées ☁️ + cet appareil 📱</option><option value="local">Seulement celles de cet appareil 📱</option><option value="recues">Seulement les photos partagées ☁️</option><option value="picsum">Belles photos au hasard (Internet)</option></select>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px">
       <button class="btn" id="photoPick" type="button">📷 Ajouter des photos…</button>
       <button class="btn" id="photoClear" type="button">Effacer mes photos</button>
-      <button class="btn" id="photoSync" type="button">🔄 Synchroniser les photos reçues</button>
+      <button class="btn" id="photoSync" type="button">🔄 Synchroniser les photos partagées</button>
       <span class="hint" id="photoCount" style="margin:0"></span>
     </div>
     <input type="file" id="photoFile" accept="image/*" multiple style="display:none">
@@ -811,7 +812,7 @@
 <!-- ===== Photo en grand ===== -->
 <div id="pview"><img id="pvImg" alt=""><div id="pvInfo"></div>
   <button class="pv" id="pvPrev">‹</button><button class="pv" id="pvNext">›</button>
-  <button class="pv" id="pvDel" title="Supprimer de cet appareil">🗑</button><button class="pv" id="pvClose">✕</button></div>
+  <button class="pv" id="pvUp" title="Partager avec tous mes appareils">☁️</button><button class="pv" id="pvDel" title="Supprimer de cet appareil">🗑</button><button class="pv" id="pvClose">✕</button></div>
 
 <!-- ===== Sonnerie (minuteur, alarme) ===== -->
 <div id="ring"><div class="ic" id="rIc">⏰</div><div class="t1" id="rT1"></div><div class="t2" id="rT2"></div>
@@ -2102,7 +2103,7 @@ function shrinkPhoto(file){
 async function refreshPhotoCount(){
   try {
     const n = await PDB.count('photos'), r = await PDB.count('recues'), pl = x => x + ' photo' + (x > 1 ? 's' : '');
-    $('#photoCount').textContent = pl(n) + ' de l\'appareil · ' + pl(r) + ' reçue' + (r > 1 ? 's' : '');
+    $('#photoCount').textContent = '📱 ' + pl(n) + ' sur cet appareil seulement · ☁️ ' + pl(r) + ' partagée' + (r > 1 ? 's' : '');
   } catch (e) { $('#photoCount').textContent = 'Stockage des photos indisponible sur ce navigateur'; }
   $('#cadreAdr').innerHTML = cfg.cadreAdr ? `📧 Envoyez vos photos à <b>${esc(cfg.cadreAdr)}</b>` : '📧 Photos par e-mail : installez la partie « cadre photo » du script Google, puis touchez « Synchroniser ».';
 }
@@ -2128,10 +2129,10 @@ async function renderGallery(){
   const nR = items.filter(i => i.st === 'recues').length, nL = items.length - nR;
   $('#gCount').textContent = items.length + ' photo' + (items.length > 1 ? 's' : '');
   $('#gGrid').innerHTML = items.length ? items.map((it, i) => `<button class="gph" data-i="${i}"><img src="${it.url}" alt="" loading="lazy">
-    <span class="tag">${it.st === 'recues' ? '📧' : '📱'} ${it.at ? new Date(it.at).getDate() + ' ' + MOIS_C[new Date(it.at).getMonth()] : ''}</span></button>`).join('')
-    : `<div class="empty">${G.filter === 'recues' ? 'Aucune photo reçue pour l\'instant.' : G.filter === 'photos' ? 'Aucune photo ajoutée sur cet appareil.' : 'Aucune photo. Ajoutez-en depuis cet appareil ou envoyez-en par e-mail.'}</div>`;
+    <span class="tag">${it.st === 'recues' ? '☁️' : '📱'} ${it.at ? new Date(it.at).getDate() + ' ' + MOIS_C[new Date(it.at).getMonth()] : ''}</span></button>`).join('')
+    : `<div class="empty">${G.filter === 'recues' ? 'Aucune photo partagée pour l\'instant.' : G.filter === 'photos' ? 'Aucune photo ajoutée sur cet appareil.' : 'Aucune photo. Ajoutez-en depuis cet appareil ou envoyez-en par e-mail.'}</div>`;
   $('#gHint').innerHTML = (cfg.cadreAdr ? `📧 Pour ajouter des photos à distance, envoyez-les à <b>${esc(cfg.cadreAdr)}</b>. ` : '') +
-    '📧 = reçue par e-mail · 📱 = ajoutée sur cet appareil. Touchez une photo pour l\'afficher en grand.';
+    '☁️ = dans le dossier Google Drive, sur tous les appareils (e-mail, Drive ou bouton Ajouter) · 📱 = seulement sur cet appareil. Touchez une photo pour l\'afficher en grand.';
 }
 $('#gFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return;
   G.filter = b.dataset.f; document.querySelectorAll('#gFilter button').forEach(x => x.classList.toggle('on', x === b)); renderGallery(); });
@@ -2144,9 +2145,19 @@ function openViewer(i){
   if (!G.items.length) return;
   G.idx = (i + G.items.length) % G.items.length; const it = G.items[G.idx];
   $('#pvImg').src = it.url;
-  $('#pvInfo').textContent = `${G.idx + 1} / ${G.items.length} · ${it.st === 'recues' ? '📧 reçue' : '📱 ajoutée'}${it.at ? ' le ' + new Date(it.at).toLocaleDateString('fr-FR') : ''}`;
+  $('#pvInfo').textContent = `${G.idx + 1} / ${G.items.length} · ${it.st === 'recues' ? '☁️ sur tous les appareils' : '📱 sur cet appareil seulement'}${it.at ? ' · ' + new Date(it.at).toLocaleDateString('fr-FR') : ''}`;
+  $('#pvUp').style.display = it.st === 'photos' && cfg.agendaUrl ? '' : 'none';
   $('#pview').classList.add('on');
 }
+$('#pvUp').onclick = async e => {
+  e.stopPropagation(); const it = G.items[G.idx]; if (!it || it.st !== 'photos') return;
+  try {
+    const rec = await PDB.get(it.key, 'photos'), blob = new Blob([rec.buf], {type: rec.type || 'image/jpeg'});
+    toast('Envoi…'); const id = await uploadPhoto(blob, 'photo.jpg');
+    await PDB.put({did: id, type: rec.type || 'image/jpeg', buf: rec.buf, at: rec.at || Date.now()}, 'recues'); await PDB.del(it.key, 'photos');
+    toast('Photo partagée avec tous les appareils'); const i = G.idx; await renderGallery(); refreshPhotoCount(); openViewer(Math.min(i, G.items.length - 1));
+  } catch (er) { toast('Envoi impossible : ' + er.message); }
+};
 const closeViewer = () => { $('#pview').classList.remove('on'); G.idx = -1; };
 $('#pvPrev').onclick = e => { e.stopPropagation(); openViewer(G.idx - 1); };
 $('#pvNext').onclick = e => { e.stopPropagation(); openViewer(G.idx + 1); };
@@ -2168,13 +2179,31 @@ $('#pview').addEventListener('touchend', e => { if (pvX == null) return; const d
   if (Math.abs(dx) > 50) openViewer(G.idx + (dx < 0 ? 1 : -1)); }, {passive: true});
 $('#photoSync').onclick = () => { cfg.photoSrc = $('#sPhotoSrc').value === 'local' ? 'both' : $('#sPhotoSrc').value; $('#sPhotoSrc').value = cfg.photoSrc; syncCadre(true); };
 setTimeout(syncCadre, 15000); setInterval(syncCadre, 30 * 60000);   // relève des photos reçues : au démarrage puis toutes les 30 min
+// Envoi d'une photo dans le dossier Google Drive du cadre (via le script) : elle devient visible sur tous les appareils.
+const blobToB64 = blob => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1]); f.onerror = ko; f.readAsDataURL(blob); });
+async function uploadPhoto(blob, name){
+  const r = await fetch(cfg.agendaUrl, {method: 'POST', body: JSON.stringify({action: 'photo', name, mime: blob.type || 'image/jpeg', data: await blobToB64(blob)})});
+  let j; try { j = JSON.parse(await r.text()); } catch (e) { throw new Error('script Google à mettre à jour'); }
+  if (!j || !j.id) throw new Error((j && j.erreur) || 'envoi refusé');
+  return j.id;
+}
+const shareOn = () => cfg.photoShare !== false && !!cfg.agendaUrl;
 $('#photoFile').onchange = async () => {
-  const files = [...$('#photoFile').files]; let ok = 0;
+  const files = [...$('#photoFile').files]; let shared = 0, local = 0, err = '';
   for (let i = 0; i < files.length; i++){
-    $('#photoCount').textContent = `Import ${i + 1} / ${files.length}…`;
-    try { const b = await shrinkPhoto(files[i]); await PDB.add({type: 'image/jpeg', buf: await readBuf(b), at: Date.now()}); ok++; } catch (e) {}
+    $('#photoCount').textContent = `Import ${i + 1} / ${files.length}…`; toast(`Import ${i + 1} / ${files.length}…`);
+    let b; try { b = await shrinkPhoto(files[i]); } catch (e) { continue; }
+    const buf = await readBuf(b);
+    if (shareOn()){
+      try { const id = await uploadPhoto(b, files[i].name); await PDB.put({did: id, type: 'image/jpeg', buf, at: Date.now()}, 'recues'); shared++; continue; }
+      catch (e) { err = e.message; }
+    }
+    try { await PDB.add({type: 'image/jpeg', buf, at: Date.now()}); local++; } catch (e) {}
   }
-  $('#photoFile').value = ''; if ($('#p-photos').classList.contains('active')) renderGallery(); toast(ok + ' photo' + (ok > 1 ? 's' : '') + ' ajoutée' + (ok > 1 ? 's' : '')); refreshPhotoCount();
+  $('#photoFile').value = ''; if ($('#p-photos').classList.contains('active')) renderGallery(); refreshPhotoCount();
+  const pl = n => n + ' photo' + (n > 1 ? 's' : '');
+  toast((shared ? pl(shared) + ' partagée' + (shared > 1 ? 's' : '') + ' avec tous les appareils' : '') + (shared && local ? ' · ' : '') +
+    (local ? pl(local) + ' gardée' + (local > 1 ? 's' : '') + ' sur cet appareil' + (err ? ' (envoi impossible : ' + err + ')' : '') : '') || 'Aucune photo importée');
 };
 $('#photoClear').onclick = async () => { if (confirm('Effacer toutes les photos enregistrées sur cet appareil ?')){ await PDB.clear(); refreshPhotoCount(); } };
 ['pointerdown', 'touchstart', 'keydown', 'wheel', 'mousemove'].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, {passive: true}));
@@ -2415,7 +2444,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden){ kee
 function fillSettings(c){
   $('#sAgenda').value = c.agendaUrl || '';
   $('#sBusHor').value = c.busHor || ''; $('#sBusMap').value = c.busMap || '';
-  $('#sVoice').checked = c.voice !== false; $('#sPhotoOn').checked = !!c.photoOn; $('#sPhotoStart').value = c.photoStart || '22:00'; $('#sPhotoEnd').value = c.photoEnd || '07:00';
+  $('#sVoice').checked = c.voice !== false; $('#sPhotoShare').checked = c.photoShare !== false; $('#sPhotoOn').checked = !!c.photoOn; $('#sPhotoStart').value = c.photoStart || '22:00'; $('#sPhotoEnd').value = c.photoEnd || '07:00';
   $('#sPhotoIdle').value = String(c.photoIdle || 5); $('#sPhotoSrc').value = ['picsum', 'local', 'recues', 'both'].includes(c.photoSrc) ? c.photoSrc : 'both'; refreshPhotoCount(); $('#sPhotoDim').value = c.photoDim != null ? c.photoDim : 30; $('#sPhotoDimV').textContent = $('#sPhotoDim').value + ' %';
   $('#sHome').value = c.homeAddr || ''; $('#sNavApp').value = c.navApp || 'gmaps'; $('#sCarStart').checked = !!c.carStart;
   const old = cfg; cfg = c; document.querySelectorAll('[data-show]').forEach(i => { i.checked = vis(i.dataset.show); }); cfg = old;
@@ -2432,7 +2461,7 @@ $('#save').onclick = () => {
   cfg.device = $('#sDevice').value.trim();
   cfg.radioStream = $('#sStream').value.trim(); cfg.npUrl = $('#sNp').value.trim();
   if (P.st.id === 'rc' && P.playing) stopRadio(); loadNowPlaying();
-  cfg.voice = $('#sVoice').checked; cfg.photoOn = $('#sPhotoOn').checked; cfg.photoStart = $('#sPhotoStart').value || '22:00'; cfg.photoEnd = $('#sPhotoEnd').value || '07:00';
+  cfg.voice = $('#sVoice').checked; cfg.photoShare = $('#sPhotoShare').checked; cfg.photoOn = $('#sPhotoOn').checked; cfg.photoStart = $('#sPhotoStart').value || '22:00'; cfg.photoEnd = $('#sPhotoEnd').value || '07:00';
   cfg.photoIdle = +$('#sPhotoIdle').value || 5; cfg.photoSrc = $('#sPhotoSrc').value; cfg.photoDim = +$('#sPhotoDim').value;
   cfg.homeAddr = $('#sHome').value.trim(); cfg.navApp = $('#sNavApp').value; cfg.carStart = $('#sCarStart').checked;
   cfg.show = {}; document.querySelectorAll('[data-show]').forEach(i => { cfg.show[i.dataset.show] = i.checked; });
