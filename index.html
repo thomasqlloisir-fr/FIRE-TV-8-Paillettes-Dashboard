@@ -307,7 +307,20 @@
 
   /* Galerie photos */
   #p-photos{grid-template-columns:minmax(0,1fr)}
-  #p-photos .card{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #p-photos .card{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+  /* Diaporama dans l'onglet : photo entière (contain) sur un fond flou de la même photo */
+  .gstage{position:relative;flex:1;min-height:260px;border-radius:14px;overflow:hidden;background:#000}
+  .gstage[hidden],.ggrid[hidden],#gHint[hidden]{display:none}
+  .gstage img{position:absolute;top:0;left:0;width:100%;height:100%}
+  .gstage .gbg{object-fit:cover;filter:blur(28px) brightness(.5);transform:scale(1.15)}
+  .gstage .gimg{object-fit:contain;transition:opacity .5s}
+  .gsinfo{position:absolute;left:12px;top:10px;color:#fff;font-size:13px;text-shadow:0 1px 6px #000}
+  .gsctl{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;background:rgba(0,0,0,.45);padding:6px;border-radius:14px;align-items:stretch}
+  .gsctl button{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
+  .gsctl select{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;padding:0 6px;font-size:15px}
+  .gsctl select option{color:#000}
+  .gstage:fullscreen{border-radius:0}
+  @media (max-width:760px){ .gstage{flex:none;min-height:0;height:60vh} .gsctl button{width:40px;height:40px;font-size:18px} }
   .gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
   .gbar .flt{display:flex;background:var(--card2);border-radius:10px;padding:3px}
   .gbar .flt button{padding:7px 12px;border-radius:8px;font-size:14px;color:var(--muted);font-weight:600}
@@ -344,7 +357,8 @@
   /* Cadre photo */
   #frame{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:60;display:none;overflow:hidden;cursor:none}
   #frame.on{display:block}
-  #frame img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2s}
+  #frame img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 2s}
+  #frame img.fbg{object-fit:cover;opacity:1;transition:none;filter:blur(30px) brightness(.5);transform:scale(1.15)}
   #frame img.vis{opacity:1}
   #frame .fdim{position:absolute;top:0;right:0;bottom:0;left:0;background:#000;pointer-events:none}
   #frame .finfo{position:absolute;left:4vw;bottom:5vh;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)}
@@ -635,6 +649,13 @@
         <button class="tbtn" id="gSync">🔄 Synchroniser</button>
         <button class="tbtn primary" id="gShow">▶ Diaporama</button>
       </div>
+      <div class="gstage" id="gStage" hidden>
+        <img class="gbg" id="gsBg" alt=""><img class="gimg" id="gsImg" alt="">
+        <div class="gsinfo" id="gsInfo"></div>
+        <div class="gsctl"><button id="gsPrev" title="Précédente">‹</button><button id="gsPlay" title="Pause / lecture">⏸</button><button id="gsNext" title="Suivante">›</button>
+          <select id="gsSpeed" title="Durée par photo"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="15">15 s</option><option value="30">30 s</option></select>
+          <button id="gsFull" title="Plein écran">⛶</button><button id="gsStop" title="Revenir à la galerie">✕</button></div>
+      </div>
       <div class="ggrid" id="gGrid"></div>
       <p class="note" id="gHint"></p>
     </section>
@@ -822,7 +843,7 @@
 <div id="jv"><div class="who"><i class="pulse"></i>🤖 Jarvis</div><div class="heard" id="jvHeard"></div><div class="answer" id="jvAnswer"></div></div>
 
 <!-- ===== Cadre photo ===== -->
-<div id="frame"><img id="fImgA" alt=""><img id="fImgB" alt=""><div class="fdim" id="fDim"></div>
+<div id="frame"><img id="fBg" class="fbg" alt=""><img id="fImgA" alt=""><img id="fImgB" alt=""><div class="fdim" id="fDim"></div>
   <div class="finfo"><div class="fclock" id="fClock"></div><div class="fdate" id="fDate"></div></div></div>
 
 <!-- ===== Mode voiture ===== -->
@@ -927,7 +948,7 @@ function showTab(name){
   window.scrollTo(0, 0);
   if (name === 'memos' && typeof loadMemos === 'function') loadMemos();
   if (name === 'photos' && typeof renderGallery === 'function') renderGallery();
-  else if (typeof freeGallery === 'function') freeGallery();
+  else { if (typeof stopSlide === 'function') stopSlide(); if (typeof freeGallery === 'function') freeGallery(); }
 }
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) showTab(b.dataset.tab); });
 
@@ -1857,7 +1878,8 @@ function handleCommand(raw){
   // --- mode voiture / cadre photo
   if (has(/mode voiture/) && has(/\b(quitte|ferme|sors|arrete|desactive)\b/)){ setCar(false); return say('Mode voiture désactivé.', heard); }
   if (has(/mode voiture/)){ setCar(true); return say('Mode voiture activé. Bonne route.', heard); }
-  if (has(/\b(cadre photo|diaporama)\b/)){ say('Je lance le cadre photo.', heard); setTimeout(() => startFrame(true), 1500); return; }
+  if (has(/\bdiaporama\b/)){ showTab('photos'); say('Je lance le diaporama.', heard); setTimeout(() => startSlide(), 600); return; }
+  if (has(/\bcadre photo\b/)){ say('Je lance le cadre photo.', heard); setTimeout(() => startFrame(true), 1500); return; }
   // --- radio
   if (has(/\b(stop|arrete|coupe|eteins|silence|pause|tais toi)\b/)){
     const was = P.playing || P.busy; if (was) stopRadio(); if ('speechSynthesis' in window) speechSynthesis.cancel();
@@ -2138,7 +2160,55 @@ $('#gFilter').addEventListener('click', e => { const b = e.target.closest('[data
   G.filter = b.dataset.f; document.querySelectorAll('#gFilter button').forEach(x => x.classList.toggle('on', x === b)); renderGallery(); });
 $('#gAdd').onclick = () => $('#photoFile').click();
 $('#gSync').onclick = () => { if (cfg.photoSrc === 'local' || cfg.photoSrc === 'picsum') { cfg.photoSrc = 'both'; saveCfg(); } syncCadre(true); };
-$('#gShow').onclick = () => startFrame(true);
+$('#gShow').onclick = () => SL.on ? stopSlide() : startSlide();
+
+/* ----- diaporama dans l'onglet Photos ----- */
+const SL = {on: false, idx: 0, timer: null, paused: false};
+function slideShow(i){
+  const n = G.items.length; if (!n) return stopSlide();
+  SL.idx = ((i % n) + n) % n; const it = G.items[SL.idx], img = $('#gsImg');
+  img.style.opacity = 0;
+  setTimeout(() => {
+    img.onload = () => { img.style.opacity = 1; }; img.src = it.url; $('#gsBg').src = it.url;
+    if (img.complete) img.style.opacity = 1;
+    $('#gsInfo').textContent = `${SL.idx + 1} / ${n} · ${it.st === 'recues' ? '☁️' : '📱'}${it.at ? ' ' + new Date(it.at).toLocaleDateString('fr-FR') : ''}`;
+  }, 250);
+}
+function slideTimer(){ clearInterval(SL.timer); if (!SL.paused && SL.on) SL.timer = setInterval(() => slideShow(SL.idx + 1), (+$('#gsSpeed').value || 8) * 1000); }
+async function startSlide(from){
+  if (!G.items.length) await renderGallery();
+  if (!G.items.length) return toast('Aucune photo à afficher');
+  SL.on = true; SL.paused = false;
+  $('#gStage').hidden = false; $('#gGrid').hidden = true; $('#gHint').hidden = true;
+  $('#gShow').textContent = '▦ Galerie'; $('#gsPlay').textContent = '⏸';
+  slideShow(from || 0); slideTimer(); keepAwake(); fitStage();
+}
+// Téléphone : la zone du diaporama occupe tout l'espace restant sous la barre d'outils.
+function fitStage(){
+  const st = $('#gStage'); if (!SL.on) return;
+  if (window.innerWidth > 760){ st.style.height = ''; return; }
+  window.scrollTo(0, 0);
+  st.style.height = Math.max(240, window.innerHeight - st.getBoundingClientRect().top - 14) + 'px';
+}
+window.addEventListener('resize', () => { if (typeof SL !== 'undefined' && SL.on) fitStage(); });
+function stopSlide(){
+  if (!SL.on) return; SL.on = false; clearInterval(SL.timer);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  $('#gStage').hidden = true; $('#gGrid').hidden = false; $('#gHint').hidden = false; $('#gShow').textContent = '▶ Diaporama';
+}
+$('#gsPrev').onclick = () => { slideShow(SL.idx - 1); slideTimer(); };
+$('#gsNext').onclick = () => { slideShow(SL.idx + 1); slideTimer(); };
+$('#gsPlay').onclick = () => { SL.paused = !SL.paused; $('#gsPlay').textContent = SL.paused ? '▶' : '⏸'; slideTimer(); };
+$('#gsSpeed').onchange = slideTimer;
+$('#gsStop').onclick = stopSlide;
+$('#gsFull').onclick = () => { const st = $('#gStage');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (st.requestFullscreen) st.requestFullscreen().catch(() => toast('Plein écran indisponible sur ce navigateur'));
+  else toast('Plein écran indisponible sur ce navigateur'); };
+let gsX = null;
+$('#gStage').addEventListener('touchstart', e => { gsX = e.touches[0].clientX; }, {passive: true});
+$('#gStage').addEventListener('touchend', e => { if (gsX == null) return; const dx = e.changedTouches[0].clientX - gsX; gsX = null;
+  if (Math.abs(dx) > 50){ slideShow(SL.idx + (dx < 0 ? 1 : -1)); slideTimer(); } }, {passive: true});
 $('#gGrid').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) openViewer(+b.dataset.i); });
 // --- photo en grand
 function openViewer(i){
@@ -2236,7 +2306,7 @@ async function showNextPhoto(){
   img.onload = () => {
     if (!frameOn) return;
     const a = $('#fImgA'), b = $('#fImgB'), show = frameFlip ? a : b, hide = frameFlip ? b : a;
-    show.src = url; show.classList.add('vis'); hide.classList.remove('vis'); frameFlip = !frameFlip;
+    show.src = url; $('#fBg').src = url; show.classList.add('vis'); hide.classList.remove('vis'); frameFlip = !frameFlip;
   };
   img.src = url;
 }
@@ -2257,7 +2327,7 @@ $('#frame').addEventListener('click', stopFrame);
 $('#frame').addEventListener('touchstart', e => { e.preventDefault(); stopFrame(); }, {passive: false});
 setInterval(() => {
   if (frameOn){ if (!frameForced && (!cfg.photoOn || !inPhotoWindow())) stopFrame(); return; }
-  if (!cfg.photoOn || !inPhotoWindow() || document.body.classList.contains('car') || $('#modal').classList.contains('open') || rec) return;
+  if (!cfg.photoOn || !inPhotoWindow() || document.body.classList.contains('car') || $('#modal').classList.contains('open') || rec || (typeof SL !== 'undefined' && SL.on)) return;
   if (Date.now() - lastAct > (cfg.photoIdle || 5) * 60000) startFrame();
 }, 15000);
 $('#photoTest').onclick = () => { $('#modal').classList.remove('open'); cfg.photoSrc = $('#sPhotoSrc').value; cfg.photoDim = +$('#sPhotoDim').value; startFrame(true); };
