@@ -231,7 +231,41 @@
   @media (max-width:760px){ .deps{grid-template-columns:1fr} }
 
   /* Mémos */
-  #p-memos{grid-template-columns:1fr 1fr}
+  #p-memos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* Idée repas */
+  .mflt{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+  .mflt button{padding:6px 9px;border-radius:9px;background:var(--card2);font-size:13px;color:var(--muted);font-weight:600}
+  .mflt button.on{background:var(--accent);color:#fff}
+  .rc-h{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+  .rc-e{font-size:42px;line-height:1}
+  .rc-h b{font-size:18px;display:block;line-height:1.2}
+  .rc-h small{font-size:13px;color:var(--muted)}
+  .rc-s{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:8px 0 4px;font-weight:600}
+  .rc-i{margin:0 0 6px 18px;font-size:15px;line-height:1.45}
+  .rc-i .plc{color:var(--muted)} .rc-i small{font-size:11px}
+  .rc-p summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15px;margin:6px 0}
+  .rc-p ol{margin-left:20px;font-size:15px;line-height:1.45}
+  .rc-p li{margin-bottom:4px}
+  .rc-back{color:var(--accent);font-size:14px;margin-bottom:6px}
+  .wk{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card2);border-radius:10px;padding:9px 10px;margin-bottom:5px;font-size:15px}
+  .wk .wd{color:var(--muted);font-size:13px;text-transform:capitalize}
+  .wk small{color:var(--muted);font-size:12px}
+  .wkb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .mbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+  .mflt .exb{margin-left:auto}
+  .mflt .exb.act{background:rgba(229,72,77,.2);color:var(--bad)}
+  .mex{background:var(--card2);border-radius:12px;padding:10px;margin-bottom:8px}
+  .mex[hidden]{display:none}
+  .mex .chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .mex .chips button{padding:6px 9px;border-radius:9px;background:var(--bg);font-size:13px;color:var(--muted);font-weight:600;border:1px solid var(--line)}
+  .mex .chips button.on{background:rgba(229,72,77,.2);color:var(--bad);border-color:var(--bad);text-decoration:line-through}
+  .mex input{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px}
+  .mex small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+  .rc-web{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .rc-web form{display:flex;gap:6px}
+  .rc-web input{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px}
+  .mbtns .tbtn{padding:10px 2px;font-size:14px}
+  @media (orientation:portrait) and (min-width:761px){ #p-memos{grid-template-columns:1fr 1fr} #mealCard{grid-column:1 / -1} }
   .mform{display:flex;gap:8px;margin-bottom:10px}
   .mform input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px}
   .mform button{width:52px;border-radius:12px;background:var(--accent);color:#fff;font-size:24px;flex:0 0 auto}
@@ -244,7 +278,7 @@
   .mitem .rm{font-size:18px;color:var(--muted);padding:4px 8px;flex:0 0 auto}
   .memocard{display:flex;flex-direction:column}
   .mclear{margin-top:8px;align-self:flex-start;padding:9px 14px;border-radius:10px;background:var(--card2);font-size:14px;color:var(--muted)}
-  @media (max-width:760px){ #p-memos{grid-template-columns:1fr} }
+  @media (max-width:760px){ #p-memos{grid-template-columns:minmax(0,1fr)} #mealCard .mlist{overflow:visible} }
 
   /* Mer & air (onglet fusionné) : la page défile */
   #p-sea{grid-template-columns:1fr 1fr;grid-auto-rows:max-content;align-content:start;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -722,6 +756,14 @@
       <form class="mform" data-list="courses"><input placeholder="Ajouter un article…" maxlength="200" enterkeyhint="done"><button type="submit">＋</button></form>
       <div class="mlist" id="ml-courses"></div>
       <button class="mclear" data-clear="courses">Effacer les articles cochés</button>
+    </section>
+    <section class="card memocard" id="mealCard"><h2><span>🍽️ Idée repas</span><small>2 adultes + 2 enfants</small></h2>
+      <div class="mflt" id="mealFilter"><button data-mf="all">Tout</button><button data-mf="rapide">⚡ Rapide</button><button data-mf="vege">🥕 Végé</button><button data-mf="poisson">🐟 Poisson</button><button data-mf="viande">🍖 Viande</button><button class="exb" id="mealExBtn" title="Exclure des aliments">🚫</button></div>
+      <div class="mex" id="mealEx" hidden><div class="chips" id="mealExChips"></div>
+        <input id="mealExTxt" placeholder="Autres aliments à exclure : olives, chou-fleur…" maxlength="200">
+        <small id="mealExInfo"></small></div>
+      <div class="mlist" id="mealBox"></div>
+      <div class="mbtns"><button class="tbtn primary" id="mealNext">🎲 Autre idée</button><button class="tbtn" id="mealShop">🛒 Aux courses</button><button class="tbtn" id="mealWeek">📅 Semaine</button></div>
     </section>
     <section class="card memocard"><h2><span>📝 Mémos</span><small class="mupd"></small></h2>
       <form class="mform" data-list="memos"><input placeholder="Ajouter un mémo…" maxlength="200" enterkeyhint="done"><button type="submit">＋</button></form>
@@ -1723,6 +1765,218 @@ document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click
   const list = b.dataset.clear; memoDo({memo: 'clear', list}, m => { for (let i = m.length - 1; i >= 0; i--) if (m[i].l === list && m[i].d) m.splice(i, 1); });
 }));
 
+
+// Recettes familiales simples, pour 4 (2 adultes + 2 enfants).
+// c : viande / poisson / vege ; s : h = plutôt hiver, e = plutôt été, a = toute l'année ; « * » = produit de placard (non ajouté aux courses).
+const RECETTES = [
+ {n:'Spaghetti bolognaise', e:'🍝', t:35, c:'viande', s:'a', i:['400 g de spaghettis','400 g de bœuf haché','1 oignon','1 carotte','500 g de coulis de tomate','Parmesan râpé','*Huile d\'olive','*Sel, poivre'], p:['Faire revenir l\'oignon et la carotte hachés dans l\'huile.','Ajouter la viande, la faire dorer, puis le coulis. Saler, poivrer, laisser mijoter 20 min.','Cuire les pâtes, servir avec la sauce et le parmesan.']},
+ {n:'Pâtes carbonara', e:'🍝', t:20, c:'viande', s:'a', i:['400 g de pâtes','200 g de lardons','20 cl de crème fraîche','2 œufs','Parmesan râpé','*Poivre'], p:['Cuire les pâtes.','Faire dorer les lardons à la poêle, sans matière grasse.','Mélanger crème, œufs et parmesan ; verser sur les pâtes égouttées chaudes avec les lardons. Poivrer.']},
+ {n:'Hachis parmentier', e:'🥔', t:50, c:'viande', s:'h', i:['1 kg de pommes de terre','400 g de bœuf haché','1 oignon','20 cl de lait','Gruyère râpé','*Beurre','*Sel, poivre'], p:['Cuire les pommes de terre à l\'eau, les écraser en purée avec le lait et le beurre.','Faire revenir l\'oignon et la viande, saler, poivrer.','Viande au fond du plat, purée dessus, gruyère, 20 min au four à 200 °C.']},
+ {n:'Gratin de pâtes jambon-fromage', e:'🧀', t:35, c:'viande', s:'h', i:['400 g de coquillettes','4 tranches de jambon','20 cl de crème fraîche','150 g de gruyère râpé','*Sel, poivre'], p:['Cuire les coquillettes un peu moins longtemps qu\'indiqué.','Mélanger avec le jambon en dés, la crème et la moitié du gruyère.','Couvrir de gruyère, 15 min au four à 200 °C.']},
+ {n:'Croque-monsieur et salade', e:'🥪', t:20, c:'viande', s:'a', i:['12 tranches de pain de mie','6 tranches de jambon','12 tranches de fromage (emmental)','1 salade verte','*Beurre','*Vinaigrette'], p:['Beurrer le pain, garnir de jambon et de fromage, refermer.','Cuire 10 min au four à 200 °C ou à la poêle.','Servir avec la salade.']},
+ {n:'Quiche lorraine', e:'🥧', t:50, c:'viande', s:'a', i:['1 pâte brisée','200 g de lardons','3 œufs','20 cl de crème fraîche','20 cl de lait','Gruyère râpé','1 salade verte','*Sel, poivre'], p:['Étaler la pâte dans un moule, faire dorer les lardons.','Battre œufs, crème et lait, ajouter lardons et gruyère, verser sur la pâte.','35 min au four à 180 °C. Servir avec la salade.']},
+ {n:'Poulet rôti et pommes de terre', e:'🍗', t:75, c:'viande', s:'h', i:['1 poulet (1,3 kg)','1 kg de pommes de terre','Thym','*Huile d\'olive','*Sel, poivre'], p:['Mettre le poulet dans un plat, entouré des pommes de terre en quartiers.','Huiler, saler, poivrer, parsemer de thym.','1 h 10 au four à 200 °C, en arrosant de temps en temps.']},
+ {n:'Escalopes de poulet à la crème et riz', e:'🍗', t:25, c:'viande', s:'a', i:['4 escalopes de poulet','300 g de riz','250 g de champignons','20 cl de crème fraîche','*Beurre','*Sel, poivre'], p:['Cuire le riz.','Dorer les escalopes au beurre, réserver ; faire revenir les champignons.','Ajouter la crème, remettre le poulet 5 min. Servir avec le riz.']},
+ {n:'Nuggets de poulet maison et frites au four', e:'🍟', t:40, c:'viande', s:'a', i:['500 g de blancs de poulet','2 œufs','Chapelure','800 g de pommes de terre (ou frites surgelées)','*Farine','*Huile','*Sel'], p:['Couper le poulet en morceaux, passer dans la farine, l\'œuf battu puis la chapelure.','Frites et nuggets sur une plaque, un filet d\'huile.','25 min au four à 210 °C en retournant à mi-cuisson.']},
+ {n:'Chili con carne', e:'🌶️', t:45, c:'viande', s:'h', i:['400 g de bœuf haché','1 boîte de haricots rouges','1 boîte de tomates concassées','1 oignon','1 poivron','300 g de riz','Cumin (doux pour les enfants)','*Sel'], p:['Faire revenir l\'oignon et le poivron, puis la viande.','Ajouter tomates, haricots égouttés et cumin, mijoter 25 min.','Servir avec le riz.']},
+ {n:'Saucisses lentilles', e:'🌭', t:40, c:'viande', s:'h', i:['4 à 6 saucisses (Toulouse ou Montbéliard)','300 g de lentilles vertes','1 oignon','1 carotte','Bouquet garni','*Sel, poivre'], p:['Cuire les lentilles 25 min avec l\'oignon, la carotte et le bouquet garni.','Dorer les saucisses à la poêle.','Ajouter les saucisses aux lentilles 10 min avant la fin.']},
+ {n:'Boulettes sauce tomate et semoule', e:'🧆', t:40, c:'viande', s:'a', i:['500 g de viande hachée','1 œuf','Chapelure','500 g de coulis de tomate','300 g de semoule','*Huile d\'olive','*Sel, poivre'], p:['Mélanger viande, œuf, 2 c. à soupe de chapelure, sel, poivre ; former des boulettes.','Les dorer à la poêle, ajouter le coulis, mijoter 20 min.','Préparer la semoule et servir.']},
+ {n:'Tartiflette', e:'🧀', t:55, c:'viande', s:'h', i:['1 kg de pommes de terre','1 reblochon','200 g de lardons','1 oignon','10 cl de crème fraîche','1 salade verte'], p:['Cuire les pommes de terre à l\'eau, les couper en rondelles.','Faire revenir oignon et lardons, mélanger avec les pommes de terre et la crème.','Reblochon coupé dessus, 25 min au four à 200 °C. Servir avec la salade.']},
+ {n:'Wraps poulet crudités', e:'🌯', t:20, c:'viande', s:'e', i:['8 galettes de blé (tortillas)','3 blancs de poulet','1 salade','2 tomates','1 carotte râpée','Fromage frais ou sauce blanche'], p:['Cuire le poulet en lamelles à la poêle.','Tartiner les galettes de fromage frais, garnir de poulet et de crudités.','Rouler et couper en deux.']},
+ {n:'Burgers maison', e:'🍔', t:30, c:'viande', s:'e', i:['4 pains à burger (+2 pour les adultes)','6 steaks hachés','6 tranches de cheddar','2 tomates','1 salade','Ketchup','Frites au four'], p:['Lancer les frites au four.','Cuire les steaks, poser le cheddar en fin de cuisson.','Garnir les pains : salade, tomate, steak, ketchup.']},
+ {n:'Pizza maison jambon-champignons', e:'🍕', t:30, c:'viande', s:'a', i:['2 pâtes à pizza','400 g de coulis de tomate','4 tranches de jambon','250 g de champignons','2 mozzarellas','*Huile d\'olive'], p:['Étaler les pâtes, napper de coulis.','Garnir de jambon, champignons et mozzarella.','15 min au four à 240 °C.']},
+ {n:'Endives au jambon', e:'🥬', t:50, c:'viande', s:'h', i:['8 endives','8 tranches de jambon','50 cl de lait','Gruyère râpé','*Beurre, farine','*Sel, poivre, muscade'], p:['Cuire les endives 15 min à l\'eau, bien égoutter.','Faire une béchamel (40 g de beurre, 40 g de farine, le lait).','Rouler chaque endive dans du jambon, napper de béchamel, gruyère, 25 min à 200 °C.']},
+ {n:'Raclette', e:'🫕', t:20, c:'viande', s:'h', i:['1 kg de pommes de terre','600 g de fromage à raclette','Charcuterie (jambon, rosette…)','Cornichons','1 salade verte'], p:['Cuire les pommes de terre à l\'eau ou à la vapeur.','Allumer l\'appareil à raclette.','Chacun fait fondre son fromage !']},
+ {n:'Riz cantonais', e:'🍚', t:25, c:'viande', s:'a', i:['300 g de riz','3 œufs','4 tranches de jambon','200 g de petits pois','Sauce soja','*Huile'], p:['Cuire le riz (ou utiliser un reste de riz).','Faire une omelette fine, la couper en lanières.','Faire sauter riz, jambon en dés, petits pois et omelette ; un trait de soja.']},
+ {n:'Galettes complètes', e:'🥞', t:25, c:'viande', s:'a', i:['8 galettes de sarrasin','8 tranches de jambon','8 œufs','Gruyère râpé','1 salade verte','*Beurre'], p:['Chauffer une galette dans une poêle beurrée.','Casser un œuf au centre, ajouter jambon et gruyère.','Replier les bords quand le blanc est cuit.']},
+ {n:'Poisson pané et purée', e:'🐟', t:30, c:'poisson', s:'a', i:['8 poissons panés (ou filets de cabillaud panés)','1 kg de pommes de terre','20 cl de lait','*Beurre','*Sel'], p:['Cuire les pommes de terre à l\'eau, les écraser avec lait et beurre.','Cuire le poisson pané au four ou à la poêle.','Servir avec un filet de citron.']},
+ {n:'Saumon en papillote et riz', e:'🐟', t:25, c:'poisson', s:'a', i:['4 pavés de saumon','300 g de riz','1 citron','Aneth ou ciboulette','*Huile d\'olive','*Sel, poivre'], p:['Cuire le riz.','Mettre chaque pavé sur du papier cuisson avec citron, herbes, huile, sel ; fermer.','15 min au four à 200 °C.']},
+ {n:'Parmentier de cabillaud', e:'🐟', t:45, c:'poisson', s:'h', i:['500 g de cabillaud','1 kg de pommes de terre','20 cl de lait','Gruyère râpé','*Beurre','*Sel, poivre'], p:['Faire une purée avec les pommes de terre, le lait et le beurre.','Pocher le cabillaud 5 min dans l\'eau frémissante, l\'émietter.','Poisson au fond du plat, purée et gruyère dessus, 15 min à 200 °C.']},
+ {n:'Pâtes au thon et à la tomate', e:'🍝', t:20, c:'poisson', s:'a', i:['400 g de pâtes','2 boîtes de thon au naturel','500 g de coulis de tomate','1 oignon','Parmesan râpé','*Huile d\'olive'], p:['Cuire les pâtes.','Faire revenir l\'oignon, ajouter le coulis 10 min puis le thon émietté.','Mélanger avec les pâtes, parmesan dessus.']},
+ {n:'Salade niçoise', e:'🥗', t:20, c:'poisson', s:'e', i:['1 salade','4 tomates','4 œufs','1 boîte de thon','300 g de haricots verts','Olives noires','*Vinaigrette'], p:['Cuire les œufs durs (10 min) et les haricots verts.','Disposer salade, tomates, haricots, thon, œufs en quartiers et olives.','Assaisonner au moment de servir.']},
+ {n:'Moules-frites', e:'🦪', t:30, c:'poisson', s:'a', i:['2,5 kg de moules','2 échalotes','20 cl de crème (ou vin blanc pour les adultes)','Persil','Frites au four'], p:['Lancer les frites au four.','Faire revenir les échalotes, ajouter les moules lavées, couvrir, 8 min à feu vif.','Ajouter crème et persil, mélanger. Servir avec les frites.']},
+ {n:'Quiche au thon', e:'🥧', t:45, c:'poisson', s:'a', i:['1 pâte brisée','2 boîtes de thon','3 œufs','20 cl de crème fraîche','2 tomates','Gruyère râpé'], p:['Étaler la pâte dans un moule, ajouter le thon émietté et les tomates en rondelles.','Battre œufs et crème, verser, parsemer de gruyère.','35 min au four à 180 °C.']},
+ {n:'Risotto au saumon', e:'🍚', t:35, c:'poisson', s:'h', i:['300 g de riz arborio','2 pavés de saumon','1 oignon','1 l de bouillon de légumes','Parmesan râpé','*Beurre'], p:['Faire revenir l\'oignon, ajouter le riz jusqu\'à ce qu\'il devienne nacré.','Verser le bouillon louche par louche en remuant, 18 min.','Ajouter le saumon en dés 5 min avant la fin, puis beurre et parmesan.']},
+ {n:'Omelette aux pommes de terre', e:'🍳', t:30, c:'vege', s:'a', i:['8 œufs','600 g de pommes de terre','1 oignon','1 salade verte','*Huile d\'olive','*Sel, poivre'], p:['Faire dorer les pommes de terre en fines rondelles avec l\'oignon, 15 min.','Verser les œufs battus salés, cuire à feu doux à couvert.','Servir en parts avec la salade.']},
+ {n:'Œufs cocotte et mouillettes', e:'🥚', t:15, c:'vege', s:'a', i:['8 œufs','20 cl de crème fraîche','Gruyère râpé','1 baguette','*Beurre','*Sel, poivre'], p:['Dans des ramequins beurrés : 1 c. de crème, 2 œufs, un peu de gruyère.','Cuire 10 min au four à 180 °C au bain-marie.','Servir avec des mouillettes grillées.']},
+ {n:'Soupe de légumes et tartines au fromage', e:'🍲', t:40, c:'vege', s:'h', i:['3 pommes de terre','3 carottes','2 poireaux','1 courgette','1 pain de campagne','Fromage à tartiner ou emmental','*Sel'], p:['Éplucher et couper les légumes, couvrir d\'eau salée.','Cuire 25 min puis mixer.','Servir avec des tartines grillées au fromage.']},
+ {n:'Velouté de potiron et croûtons', e:'🎃', t:40, c:'vege', s:'h', i:['1 kg de potiron (ou butternut)','2 pommes de terre','1 oignon','10 cl de crème','Croûtons','*Sel, muscade'], p:['Couper potiron, pommes de terre et oignon, couvrir d\'eau.','Cuire 25 min, mixer avec la crème.','Servir avec les croûtons.']},
+ {n:'Gratin de courgettes', e:'🥒', t:45, c:'vege', s:'e', i:['1 kg de courgettes','3 œufs','20 cl de crème fraîche','Gruyère râpé','1 baguette','*Sel, poivre'], p:['Couper les courgettes en rondelles, les faire revenir 10 min.','Les mettre dans un plat, verser œufs battus + crème.','Gruyère dessus, 25 min au four à 200 °C.']},
+ {n:'Pâtes au pesto et tomates cerises', e:'🌿', t:15, c:'vege', s:'e', i:['400 g de pâtes','1 pot de pesto','250 g de tomates cerises','1 mozzarella','Parmesan râpé'], p:['Cuire les pâtes.','Les mélanger avec le pesto.','Ajouter tomates cerises coupées, mozzarella en dés et parmesan.']},
+ {n:'Quesadillas fromage et haricots', e:'🫓', t:20, c:'vege', s:'a', i:['8 galettes de blé (tortillas)','1 boîte de haricots rouges','1 boîte de maïs','200 g de cheddar ou emmental râpé','1 salade'], p:['Garnir une galette de haricots écrasés, maïs et fromage, recouvrir d\'une autre.','Dorer 3 min de chaque côté à la poêle.','Couper en parts, servir avec la salade.']},
+ {n:'Gnocchis tomate-mozzarella au four', e:'🍅', t:25, c:'vege', s:'a', i:['1 kg de gnocchis','500 g de coulis de tomate','2 mozzarellas','Basilic','Parmesan râpé'], p:['Mélanger gnocchis crus et coulis dans un plat.','Ajouter mozzarella en morceaux et parmesan.','20 min au four à 200 °C, basilic au moment de servir.']},
+ {n:'Dahl de lentilles corail et riz', e:'🍛', t:30, c:'vege', s:'h', i:['250 g de lentilles corail','1 boîte de lait de coco','1 boîte de tomates concassées','1 oignon','Curry doux','300 g de riz'], p:['Faire revenir l\'oignon avec le curry.','Ajouter lentilles, tomates, lait de coco et 30 cl d\'eau ; cuire 20 min.','Servir avec le riz.']},
+ {n:'Salade de pâtes', e:'🥗', t:20, c:'vege', s:'e', i:['300 g de pâtes (fusilli)','3 tomates','1 concombre','1 boîte de maïs','150 g de feta ou d\'emmental','*Vinaigrette'], p:['Cuire les pâtes, les refroidir sous l\'eau froide.','Ajouter les légumes en dés, le maïs et le fromage.','Assaisonner et garder au frais.']},
+ {n:'Taboulé et œufs durs', e:'🥙', t:25, c:'vege', s:'e', i:['250 g de semoule','4 tomates','1 concombre','Menthe et persil','2 citrons','6 œufs','*Huile d\'olive','*Sel'], p:['Mélanger la semoule avec le jus des citrons, l\'huile et 20 cl d\'eau ; laisser gonfler.','Ajouter tomates, concombre et herbes hachés.','Servir avec les œufs durs (10 min de cuisson).']},
+ {n:'Pizza margherita maison', e:'🍕', t:25, c:'vege', s:'a', i:['2 pâtes à pizza','400 g de coulis de tomate','2 mozzarellas','Basilic','*Huile d\'olive'], p:['Étaler les pâtes, napper de coulis.','Ajouter la mozzarella en tranches et un filet d\'huile.','15 min au four à 240 °C, basilic à la sortie.']},
+ {n:'Gratin dauphinois et salade', e:'🥔', t:75, c:'vege', s:'h', i:['1,2 kg de pommes de terre','50 cl de lait','20 cl de crème fraîche','1 gousse d\'ail','1 salade verte','*Sel, poivre, muscade'], p:['Couper les pommes de terre en fines rondelles.','Les mettre dans un plat frotté à l\'ail, couvrir de lait et crème, assaisonner.','1 h au four à 180 °C. Servir avec la salade.']},
+ {n:'Frittata aux légumes', e:'🍳', t:25, c:'vege', s:'e', i:['8 œufs','2 courgettes','1 poivron','100 g de feta ou de gruyère','*Huile d\'olive','*Sel, poivre'], p:['Faire revenir les légumes en dés 10 min.','Verser les œufs battus et le fromage.','Cuire à feu doux à couvert 10 min.']},
+ {n:'Croque-légumes au four (croque-monsieur végé)', e:'🥪', t:20, c:'vege', s:'a', i:['12 tranches de pain de mie','2 tomates','12 tranches de fromage','1 salade verte','*Beurre'], p:['Garnir le pain de tomate en rondelles et de fromage.','10 min au four à 200 °C.','Servir avec la salade.']},
+ // --- Spécialités du Nord ---
+ {n:'Carbonade flamande', e:'🍺', t:150, c:'viande', s:'h', i:['1 kg de bœuf à braiser (paleron)','3 oignons','33 cl de bière brune (l\'alcool s\'évapore à la cuisson)','2 tranches de pain d\'épices','1 c. à soupe de moutarde','2 c. à soupe de cassonade','Thym, laurier','Frites ou purée','*Beurre, farine','*Sel, poivre'], p:['Dorer la viande en morceaux au beurre, réserver ; faire fondre les oignons émincés.','Remettre la viande, saupoudrer d\'une c. de farine, verser la bière, ajouter cassonade, thym et laurier.','Poser le pain d\'épices tartiné de moutarde dessus, couvrir et mijoter 2 h à feu doux.','Servir avec des frites ou une purée.']},
+ {n:'Welsh express', e:'🧀', t:25, c:'viande', s:'h', i:['4 tranches de pain de campagne','4 tranches de jambon','400 g de cheddar râpé','20 cl de bière blonde (ou de lait pour les enfants)','1 c. à café de moutarde','4 œufs','Frites au four'], p:['Lancer les frites. Poser pain puis jambon dans des plats individuels.','Faire fondre le cheddar dans la bière (ou le lait) avec la moutarde en remuant.','Napper le pain, 10 min au four à 220 °C, un œuf au plat sur le dessus.']},
+ {n:'Waterzoï de poisson', e:'🐟', t:45, c:'poisson', s:'h', i:['600 g de cabillaud ou de lieu','3 poireaux','3 carottes','4 pommes de terre','20 cl de crème fraîche','1 cube de bouillon de légumes','*Beurre','*Sel, poivre'], p:['Faire revenir poireaux et carottes en julienne au beurre, ajouter les pommes de terre en dés.','Couvrir de bouillon (75 cl), cuire 20 min.','Ajouter le poisson en morceaux 6 min, puis la crème. Servir dans des assiettes creuses.']},
+ {n:'Flamiche aux poireaux', e:'🥧', t:50, c:'vege', s:'h', i:['1 pâte brisée ou feuilletée','5 poireaux','3 œufs','20 cl de crème fraîche','Gruyère râpé','1 salade verte','*Beurre','*Sel, poivre, muscade'], p:['Faire fondre les poireaux émincés au beurre 15 min.','Les mélanger aux œufs battus, à la crème et au gruyère ; assaisonner.','Verser sur la pâte, 30 min au four à 190 °C. Servir avec la salade.']},
+ {n:'Pommes de terre au maroilles', e:'🧀', t:50, c:'vege', s:'h', i:['1 kg de pommes de terre','1/2 maroilles (ou 1 mini)','1 oignon','10 cl de crème fraîche','1 salade verte'], p:['Cuire les pommes de terre à l\'eau, les couper en rondelles.','Les mélanger avec l\'oignon revenu et la crème dans un plat.','Maroilles en tranches dessus, 20 min au four à 200 °C.']},
+ // --- Plats express ---
+ {n:'One-pot pasta tomate-mozzarella', e:'🍝', t:20, c:'vege', s:'a', i:['400 g de spaghettis','400 g de tomates cerises','1 oignon','2 gousses d\'ail','1 mozzarella','Basilic','*Huile d\'olive','*Sel'], p:['Tout mettre cru dans une grande casserole : pâtes, tomates coupées, oignon et ail émincés, 1 litre d\'eau, sel, huile.','Cuire 12 min à feu vif en remuant souvent, jusqu\'à ce que l\'eau soit absorbée.','Ajouter la mozzarella en dés et le basilic.']},
+ {n:'Pâtes au saumon fumé', e:'🐟', t:15, c:'poisson', s:'a', i:['400 g de tagliatelles','4 tranches de saumon fumé','20 cl de crème fraîche','1/2 citron','Ciboulette','*Poivre'], p:['Cuire les pâtes.','Chauffer la crème avec le jus de citron, ajouter le saumon en lanières hors du feu.','Mélanger avec les pâtes, ciboulette et poivre.']},
+ {n:'Poêlée de gnocchis lardons-courgettes', e:'🥘', t:20, c:'viande', s:'e', i:['1 kg de gnocchis','200 g de lardons','2 courgettes','Parmesan râpé','*Huile d\'olive'], p:['Dorer les lardons, ajouter les courgettes en dés 8 min.','Ajouter les gnocchis et les faire dorer 5 min en remuant.','Parmesan au moment de servir.']},
+ {n:'Bowl poulet, riz et légumes', e:'🥗', t:25, c:'viande', s:'a', i:['300 g de riz','3 blancs de poulet','2 carottes','1 concombre','1 avocat','Sauce soja sucrée','Graines de sésame'], p:['Cuire le riz.','Dorer le poulet en lamelles, ajouter 2 c. à soupe de sauce soja en fin de cuisson.','Dans des bols : riz, poulet, carottes râpées, concombre et avocat en dés, sésame.']},
+ {n:'Cordons bleus et haricots verts', e:'🍗', t:25, c:'viande', s:'a', i:['6 cordons bleus','600 g de haricots verts (frais ou surgelés)','*Beurre','*Sel'], p:['Cuire les haricots verts 10 min à l\'eau salée, les égoutter et ajouter une noisette de beurre.','Dorer les cordons bleus à la poêle 5 min de chaque côté.','Servir aussitôt.']},
+ {n:'Steak haché et coquillettes', e:'🍔', t:15, c:'viande', s:'a', i:['6 steaks hachés','400 g de coquillettes','Gruyère râpé','Ketchup','*Beurre'], p:['Cuire les coquillettes, ajouter beurre et gruyère.','Cuire les steaks à la poêle selon le goût de chacun.','Servir avec du ketchup pour les enfants.']},
+ {n:'Chipolatas et purée', e:'🌭', t:25, c:'viande', s:'a', i:['8 chipolatas','1 kg de pommes de terre','20 cl de lait','*Beurre','*Sel'], p:['Cuire les pommes de terre à l\'eau 20 min, les écraser avec le lait et le beurre.','Dorer les chipolatas à la poêle 12 min.','Servir avec une salade ou des haricots verts.']},
+ // --- Plats que les enfants aiment ---
+ {n:'Lasagnes bolognaise', e:'🍝', t:75, c:'viande', s:'h', i:['12 feuilles de lasagnes','500 g de bœuf haché','700 g de coulis de tomate','1 oignon','50 cl de lait','Gruyère râpé','*Beurre, farine','*Sel, poivre'], p:['Faire une sauce bolognaise : oignon, viande, coulis, 15 min.','Faire une béchamel avec 40 g de beurre, 40 g de farine et le lait.','Alterner lasagnes, bolognaise et béchamel, finir par le gruyère. 40 min à 180 °C.']},
+ {n:'Pizzas baguette jambon-fromage', e:'🍕', t:20, c:'viande', s:'a', i:['2 baguettes','300 g de coulis de tomate','4 tranches de jambon','2 mozzarellas','Origan'], p:['Couper les baguettes en deux dans la longueur puis en tronçons.','Napper de coulis, ajouter jambon et mozzarella, origan.','10 min au four à 220 °C.']},
+ {n:'Gratin de chou-fleur', e:'🥦', t:45, c:'vege', s:'h', i:['1 chou-fleur','50 cl de lait','Gruyère râpé','1 baguette','*Beurre, farine','*Sel, muscade'], p:['Cuire les bouquets de chou-fleur 10 min à l\'eau salée.','Faire une béchamel (40 g de beurre, 40 g de farine, le lait).','Chou-fleur dans un plat, napper de béchamel et de gruyère, 20 min à 200 °C.']},
+ {n:'Parmentier de patate douce', e:'🍠', t:50, c:'viande', s:'h', i:['1 kg de patates douces','400 g de bœuf haché','1 oignon','Gruyère râpé','*Beurre','*Sel, poivre'], p:['Cuire les patates douces à l\'eau, les écraser avec le beurre.','Faire revenir l\'oignon et la viande.','Viande au fond, purée dessus, gruyère, 20 min à 200 °C.']},
+ {n:'Colin à la crème et riz', e:'🐟', t:25, c:'poisson', s:'a', i:['4 à 6 filets de colin','300 g de riz','20 cl de crème fraîche','1 citron','Ciboulette','*Sel, poivre'], p:['Cuire le riz.','Cuire le colin 8 min à la poêle ou au four, saler, poivrer.','Chauffer la crème avec le jus de citron et la ciboulette, napper le poisson.']},
+ {n:'Crevettes à l\'ail et riz', e:'🍤', t:20, c:'poisson', s:'e', i:['500 g de crevettes décortiquées','300 g de riz','2 gousses d\'ail','Persil','1 citron','*Huile d\'olive','*Sel'], p:['Cuire le riz.','Faire sauter les crevettes 4 min avec l\'ail haché dans l\'huile.','Ajouter persil et jus de citron, servir avec le riz.']},
+ // --- Recettes de saison ---
+ {n:'Pot-au-feu (week-end)', e:'🍲', t:180, c:'viande', s:'h', i:['1,2 kg de bœuf (plat de côtes, paleron, jarret)','6 carottes','3 poireaux','1 navet','6 pommes de terre','1 oignon piqué de clous de girofle','Bouquet garni','Cornichons, moutarde','*Gros sel'], p:['Couvrir la viande d\'eau froide avec l\'oignon et le bouquet garni, porter à frémissement, écumer.','Cuire 2 h à feu doux, puis ajouter carottes, poireaux et navet 40 min, les pommes de terre les 25 dernières minutes.','Servir la viande et les légumes, le bouillon à part.']},
+ {n:'Soupe à l\'oignon gratinée', e:'🧅', t:50, c:'vege', s:'h', i:['6 oignons','1 l de bouillon de légumes','1 baguette','150 g de gruyère râpé','*Beurre, farine','*Sel, poivre'], p:['Faire fondre les oignons émincés au beurre 20 min, jusqu\'à ce qu\'ils dorent.','Saupoudrer d\'une c. de farine, verser le bouillon, cuire 15 min.','En bols : soupe, tranches de pain, gruyère ; gratiner 5 min sous le gril.']},
+ {n:'Blanquette de poulet express', e:'🍗', t:40, c:'viande', s:'h', i:['4 blancs de poulet','3 carottes','250 g de champignons','1 cube de bouillon de volaille','20 cl de crème fraîche','1 jaune d\'œuf','300 g de riz','*Beurre, farine'], p:['Dorer le poulet en morceaux au beurre, saupoudrer d\'une c. de farine.','Ajouter carottes, champignons et 50 cl de bouillon, cuire 20 min.','Hors du feu, lier avec la crème et le jaune d\'œuf. Servir avec le riz.']},
+ {n:'Ratatouille et œufs au plat', e:'🍆', t:60, c:'vege', s:'e', i:['2 courgettes','1 aubergine','2 poivrons','4 tomates','1 oignon','8 œufs','Herbes de Provence','*Huile d\'olive','*Sel'], p:['Faire revenir l\'oignon, ajouter les légumes en dés.','Ajouter les tomates et les herbes, mijoter 40 min.','Servir avec des œufs au plat (ou du riz).']},
+ {n:'Brochettes de poulet et taboulé', e:'🍢', t:30, c:'viande', s:'e', i:['4 blancs de poulet','1 poivron','1 courgette','250 g de semoule','4 tomates','1 concombre','2 citrons','*Huile d\'olive','*Sel'], p:['Préparer le taboulé : semoule, jus de citron, huile, 20 cl d\'eau, tomates et concombre en dés.','Monter les brochettes : poulet, poivron, courgette.','Cuire 12 min au barbecue ou à la plancha.']},
+ {n:'Salade de riz au thon', e:'🥗', t:20, c:'poisson', s:'e', i:['250 g de riz','2 boîtes de thon','3 tomates','1 boîte de maïs','4 œufs','Olives (facultatif)','*Vinaigrette'], p:['Cuire le riz et les œufs durs (10 min), refroidir.','Mélanger riz, thon, tomates en dés et maïs.','Ajouter les œufs en quartiers et la vinaigrette.']},
+ {n:'Assiette fraîcheur melon-jambon', e:'🍈', t:15, c:'viande', s:'e', i:['1 ou 2 melons','8 tranches de jambon cru ou blanc','4 tomates','2 mozzarellas','Basilic','1 baguette','*Huile d\'olive'], p:['Couper le melon en tranches.','Disposer tomates et mozzarella en rondelles, basilic, filet d\'huile.','Servir avec le jambon et du pain.']},
+ {n:'Tomates farcies et riz', e:'🍅', t:60, c:'viande', s:'e', i:['8 grosses tomates','400 g de chair à saucisse','1 oignon','1 œuf','Persil','300 g de riz','*Sel, poivre'], p:['Couper le chapeau des tomates, les évider.','Mélanger chair à saucisse, oignon, œuf et persil ; farcir les tomates.','45 min au four à 180 °C, le riz cru au fond du plat avec 30 cl d\'eau.']},
+ // --- Végé ---
+ {n:'Curry de pois chiches et riz', e:'🍛', t:30, c:'vege', s:'a', i:['2 boîtes de pois chiches','1 boîte de lait de coco','1 boîte de tomates concassées','1 oignon','Curry doux','200 g d\'épinards (facultatif)','300 g de riz'], p:['Faire revenir l\'oignon avec 1 c. de curry.','Ajouter pois chiches égouttés, tomates et lait de coco, cuire 15 min (épinards à la fin).','Servir avec le riz.']},
+ {n:'Chili sin carne', e:'🌶️', t:40, c:'vege', s:'h', i:['2 boîtes de haricots rouges','1 boîte de maïs','1 boîte de tomates concassées','1 oignon','1 poivron','Cumin (doux)','300 g de riz','Fromage râpé'], p:['Faire revenir oignon et poivron avec le cumin.','Ajouter tomates, haricots et maïs, mijoter 20 min.','Servir avec le riz et le fromage râpé.']},
+ {n:'Röstis et salade', e:'🥔', t:30, c:'vege', s:'a', i:['1 kg de pommes de terre','1 oignon','2 œufs','1 salade verte','Fromage blanc ou crème','*Farine','*Huile','*Sel, poivre'], p:['Râper les pommes de terre et l\'oignon, bien presser pour retirer l\'eau.','Mélanger avec les œufs et 2 c. de farine, saler.','Cuire des galettes à la poêle huilée, 4 min par face. Servir avec salade et fromage blanc.']},
+ {n:'Gratin de macaronis au fromage', e:'🧀', t:30, c:'vege', s:'h', i:['400 g de macaronis','50 cl de lait','200 g de cheddar ou d\'emmental râpé','1 salade verte','*Beurre, farine','*Sel'], p:['Cuire les macaronis.','Faire une béchamel (40 g de beurre, 40 g de farine, le lait), y faire fondre la moitié du fromage.','Mélanger aux pâtes, couvrir de fromage, 15 min à 200 °C.']},
+ {n:'Shakshuka (œufs à la tomate)', e:'🍳', t:25, c:'vege', s:'a', i:['8 œufs','2 boîtes de tomates concassées','1 oignon','1 poivron','Cumin doux','1 baguette','*Huile d\'olive','*Sel'], p:['Faire revenir oignon et poivron, ajouter tomates et cumin, mijoter 10 min.','Creuser des petits puits, y casser les œufs.','Couvrir et cuire 6 à 8 min. Servir avec du pain.']},
+ {n:'Pâtes aux légumes du soleil', e:'🌞', t:25, c:'vege', s:'e', i:['400 g de pâtes','1 courgette','1 poivron','1 aubergine','200 g de tomates cerises','Parmesan râpé','*Huile d\'olive','*Sel'], p:['Faire revenir les légumes en petits dés 15 min.','Cuire les pâtes.','Mélanger, ajouter tomates cerises et parmesan.']},
+];
+
+/* ================= Idée repas (recettes intégrées, sans Internet) ================= */
+const MEAL_KEY = 'maison-repas';
+let MEAL = {hist: [], week: null, cur: null, view: 'one', flt: 'all'};
+try { MEAL = Object.assign(MEAL, JSON.parse(localStorage.getItem(MEAL_KEY) || '{}')); } catch (e) {}
+const saveMeal = () => { try { localStorage.setItem(MEAL_KEY, JSON.stringify({hist: MEAL.hist, week: MEAL.week, cur: MEAL.cur, flt: MEAL.flt, ex: MEAL.ex})); } catch (e) {} };
+const recipe = n => RECETTES.find(r => r.n === n);
+const CAT = {viande: '🍖 Viande', poisson: '🐟 Poisson', vege: '🥕 Végé'};
+// Saison et météo : plats chauds quand il fait froid, frais quand il fait chaud.
+function mealWeight(r){
+  const m = new Date().getMonth() + 1, t = S.weather ? S.weather.current.temperature_2m : null;
+  const cold = (t != null ? t < 12 : (m >= 11 || m <= 3)), hot = (t != null ? t > 22 : (m >= 6 && m <= 8));
+  let w = 1;
+  if (r.s === 'h') w = cold ? 2.5 : hot ? 0.2 : 1;
+  if (r.s === 'e') w = hot ? 2.5 : cold ? 0.2 : 1;
+  if (MEAL.hist.includes(r.n)) w *= 0.05;    // évite de reproposer trop vite
+  return w;
+}
+// --- aliments exclus (allergies, goûts) : réglés sur chaque appareil
+const EXCL = [
+  ['poisson', '🐟 Poisson', /\b(saumon|cabillaud|thon|colin|lieu|poisson|poissons|merlu|sardine)\b/],
+  ['mer', '🦪 Fruits de mer', /\b(moules?|crevettes?|calamars?|saint jacques|fruits de mer)\b/],
+  ['porc', '🐷 Porc', /\b(lardons?|jambon|saucisses?|chipolatas?|chorizo|porc|bacon|rosette|charcuterie|chair a saucisse|cordons? bleus?)\b/],
+  ['boeuf', '🐄 Bœuf', /\b(boeuf|steaks? haches?|paleron|plat de cotes)\b/],
+  ['champi', '🍄 Champignons', /\bchampignons?\b/],
+  ['epice', '🌶️ Épicé', /\b(piment|curry|cumin|harissa|chili|paprika)\b/],
+  ['lait', '🥛 Produits laitiers', /\b(creme|lait|fromages?|beurre|gruyere|mozzarellas?|parmesan|reblochon|cheddar|feta|emmental|raclette|maroilles|fromage blanc)\b/],
+  ['gluten', '🌾 Gluten', /\b(pates?|spaghettis?|coquillettes|tagliatelles|macaronis|fusilli|lasagnes|pain|farine|semoule|chapelure|tortillas|galettes? de ble|gnocchis|croutons|biere|baguettes?|pain d epices|pizza)\b/],
+  ['oeuf', '🥚 Œufs', /\boeufs?\b/],
+];
+// texte simplifié : minuscules, sans accents ni ponctuation (œ → oe)
+const nTxt = x => String(x || '').replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\blait de coco\b/g, 'coco');
+const mealText = r => r._t || (r._t = nTxt(r.n + ' ' + r.i.join(' ')));
+MEAL.ex = MEAL.ex || {tags: [], words: []};
+function mealAllowed(r){
+  const t = mealText(r);
+  if (MEAL.ex.tags.some(k => { const e = EXCL.find(x => x[0] === k); return e && e[2].test(t); })) return false;
+  return !MEAL.ex.words.some(w => w && (' ' + t + ' ').includes(' ' + w));
+}
+function renderExcl(){
+  $('#mealExChips').innerHTML = EXCL.map(e => `<button data-ex="${e[0]}" class="${MEAL.ex.tags.includes(e[0]) ? 'on' : ''}">${e[1]}</button>`).join('');
+  const n = RECETTES.filter(mealAllowed).length, k = MEAL.ex.tags.length + MEAL.ex.words.length;
+  $('#mealExInfo').textContent = k ? `${n} recette${n > 1 ? 's' : ''} sur ${RECETTES.length} restent possibles.` : `Touchez un aliment pour l'exclure (${RECETTES.length} recettes).`;
+  $('#mealExBtn').textContent = k ? '🚫 ' + k : '🚫';
+  $('#mealExBtn').classList.toggle('act', !!k);
+}
+$('#mealExBtn').onclick = () => { $('#mealEx').hidden = !$('#mealEx').hidden; $('#mealExTxt').value = (MEAL.ex.words || []).join(', '); renderExcl(); };
+$('#mealExChips').addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (!b) return;
+  const k = b.dataset.ex; MEAL.ex.tags = MEAL.ex.tags.includes(k) ? MEAL.ex.tags.filter(x => x !== k) : MEAL.ex.tags.concat(k);
+  saveMeal(); renderExcl(); if (MEAL.cur && !mealAllowed(recipe(MEAL.cur))) nextMeal(); });
+$('#mealExTxt').addEventListener('change', () => {
+  MEAL.ex.words = $('#mealExTxt').value.split(',').map(nTxt).filter(Boolean);
+  saveMeal(); renderExcl(); if (MEAL.cur && !mealAllowed(recipe(MEAL.cur))) nextMeal();
+});
+const mealFilter = r => mealAllowed(r) && (MEAL.flt === 'all' || (MEAL.flt === 'rapide' ? r.t <= 25 : r.c === MEAL.flt));
+function pickMeal(list){
+  const tot = list.reduce((a, r) => a + mealWeight(r), 0); let x = Math.random() * tot;
+  for (const r of list){ x -= mealWeight(r); if (x <= 0) return r; }
+  return list[list.length - 1];
+}
+function nextMeal(){
+  const list = RECETTES.filter(mealFilter).filter(r => r.n !== MEAL.cur);
+  if (!list.length){ toast('Aucune recette avec ces filtres et exclusions'); return null; }
+  const r = pickMeal(list); MEAL.cur = r.n; MEAL.view = 'one';
+  MEAL.hist = [r.n].concat(MEAL.hist.filter(x => x !== r.n)).slice(0, 12); saveMeal(); renderMeal();
+  return r;
+}
+// Menu de la semaine : 7 dîners variés (2 poissons, 2 végé, 3 viandes), sans doublon.
+function makeWeek(){
+  const plan = ['poisson', 'poisson', 'vege', 'vege', 'viande', 'viande', 'viande'].sort(() => Math.random() - 0.5), used = [];
+  plan.forEach(c => {
+    let l = RECETTES.filter(r => r.c === c && mealAllowed(r) && !used.includes(r.n));
+    if (!l.length) l = RECETTES.filter(r => mealAllowed(r) && !used.includes(r.n));   // catégorie exclue : autre plat autorisé
+    if (l.length) used.push(pickMeal(l).n);
+  });
+  if (!used.length) return toast('Aucune recette possible avec ces exclusions');
+  MEAL.week = {start: day0(Date.now()), ids: used}; MEAL.view = 'week'; saveMeal(); renderMeal();
+}
+async function mealToShopping(names){
+  const items = []; names.forEach(n => { const r = recipe(n); if (r) r.i.forEach(x => { if (x[0] !== '*' && !items.includes(x)) items.push(x); }); });
+  let cur = await memoCall({memo: 'list'}); let added = 0;
+  for (const x of items){ if (!cur.some(i => i.l === 'courses' && !i.d && i.t.toLowerCase() === x.toLowerCase())){ cur = await memoCall({memo: 'add', list: 'courses', text: x}); added++; } }
+  S.memos = cur; renderMemos();
+  toast(added ? added + ' article' + (added > 1 ? 's' : '') + ' ajouté' + (added > 1 ? 's' : '') + ' aux courses' : 'Tout est déjà sur la liste');
+  return added;
+}
+function recipeHtml(r, back){
+  return (back ? `<button class="rc-back" data-mact="week">← Menu de la semaine</button>` : '') +
+    `<div class="rc-h"><span class="rc-e">${r.e}</span><div><b>${esc(r.n)}</b><small>⏱️ ${r.t} min · ${CAT[r.c]}${r.s === 'h' ? ' · ❄️ hiver' : r.s === 'e' ? ' · ☀️ été' : ''}</small></div></div>
+    <div class="rc-s">Ingrédients (4 pers.)</div><ul class="rc-i">${r.i.map(x => x[0] === '*' ? `<li class="plc">${esc(x.slice(1))} <small>(placard)</small></li>` : `<li>${esc(x)}</li>`).join('')}</ul>
+    <details class="rc-p"><summary>Voir la recette</summary><ol>${r.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>
+    <div class="rc-web"><button class="tbtn" data-mact="marmiton">🔎 Variantes de ce plat sur Marmiton</button>
+      <form class="frigo"><input placeholder="🧊 Avec ce que j'ai : poulet, courgette…" maxlength="80"><button class="tbtn primary" type="submit">🔎</button></form></div>`;
+}
+function renderMeal(){
+  document.querySelectorAll('#mealFilter button').forEach(b => b.classList.toggle('on', b.dataset.mf === MEAL.flt));
+  const box = $('#mealBox');
+  if (MEAL.view === 'week' && MEAL.week){
+    const J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+    box.innerHTML = `<div class="rc-s">📅 Dîners de la semaine</div>` + MEAL.week.ids.map((n, i) => { const r = recipe(n), d = new Date(MEAL.week.start + i * DAY);
+      return r ? `<button class="wk" data-mrec="${esc(n)}"><span class="wd">${J[d.getDay()]} ${d.getDate()}</span><span>${r.e} ${esc(r.n)}</span><small>${r.t} min</small></button>` : ''; }).join('') +
+      `<div class="wkb"><button class="tbtn" data-mact="newweek">🔄 Autre menu</button><button class="tbtn primary" data-mact="weekshop">🛒 Tout aux courses</button></div>`;
+  } else {
+    const r = recipe(MEAL.cur) || null;
+    box.innerHTML = r ? recipeHtml(r, MEAL.view === 'fromweek') : '<div class="empty">Touchez 🎲 pour une idée de repas.</div>';
+  }
+}
+// Recherche sur Marmiton (s'ouvre dans le navigateur)
+function openMarmiton(q){ window.open('https://www.marmiton.org/recettes/recherche.aspx?aqt=' + encodeURIComponent(q).replace(/%20/g, '+'), '_blank'); }
+$('#mealBox').addEventListener('submit', e => {
+  const f = e.target.closest('form.frigo'); if (!f) return; e.preventDefault();
+  const q = f.querySelector('input').value.trim(); if (q) openMarmiton(q.replace(/[,;]+/g, ' ').replace(/\s+/g, ' '));
+});
+$('#mealFilter').addEventListener('click', e => { const b = e.target.closest('[data-mf]'); if (!b) return; MEAL.flt = b.dataset.mf; saveMeal(); nextMeal(); });
+$('#mealNext').onclick = () => nextMeal();
+$('#mealShop').onclick = () => { if (MEAL.view === 'week' && MEAL.week) mealToShopping(MEAL.week.ids); else if (MEAL.cur) mealToShopping([MEAL.cur]); };
+$('#mealWeek').onclick = () => { if (MEAL.week && MEAL.view !== 'week' && Date.now() - MEAL.week.start < 7 * DAY){ MEAL.view = 'week'; renderMeal(); } else makeWeek(); };
+$('#mealBox').addEventListener('click', e => {
+  const a = e.target.closest('[data-mact]'), w = e.target.closest('[data-mrec]');
+  if (a){ const k = a.dataset.mact; if (k === 'week') { MEAL.view = 'week'; renderMeal(); } else if (k === 'newweek') makeWeek(); else if (k === 'weekshop') mealToShopping(MEAL.week.ids);
+    else if (k === 'marmiton' && MEAL.cur) openMarmiton(MEAL.cur.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\b(express|maison)\b/gi, '').trim()); }
+  else if (w){ MEAL.cur = w.dataset.mrec; MEAL.view = 'fromweek'; renderMeal(); }
+});
+if (!MEAL.cur || !recipe(MEAL.cur) || !mealAllowed(recipe(MEAL.cur))) { const l = RECETTES.filter(mealAllowed); if (l.length) MEAL.cur = pickMeal(l).n; }
+renderExcl();
+renderMeal();
+
 /* ================= Jarvis : commandes vocales ================= */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1785,7 +2039,7 @@ function findStation(t){
   return best;
 }
 const TABS = {accueil:'home', maison:'home', mer:'sea', maree:'sea', marees:'sea', sante:'sea', air:'sea', pollen:'sea', pollens:'sea', outils:'tools', minuteur:'tools', minuteurs:'tools', chrono:'tools', chronometre:'tools', alarme:'tools', alarmes:'tools', reveil:'tools',
-  raccourci:'links', raccourcis:'links', liens:'links', agenda:'agenda', calendrier:'agenda', radio:'radios', radios:'radios', bus:'bus', memo:'memos', memos:'memos', notes:'memos', courses:'memos', photo:'photos', photos:'photos', galerie:'photos'};
+  raccourci:'links', raccourcis:'links', liens:'links', agenda:'agenda', calendrier:'agenda', radio:'radios', radios:'radios', bus:'bus', memo:'memos', memos:'memos', notes:'memos', courses:'memos', repas:'memos', menu:'memos', recettes:'memos', photo:'photos', photos:'photos', galerie:'photos'};
 function weatherSpeech(tomorrow){
   if (!S.weather) return "Je n'ai pas encore la météo.";
   const D = S.weather.daily;
@@ -1828,6 +2082,14 @@ function handleCommand(raw){
   const heard = '« ' + raw + ' »';
   let t = norm(raw).replace(/^(jarvis|ok jarvis|dis jarvis)\s*/, '');
   const has = re => re.test(t);
+  // --- idée repas : « qu'est-ce qu'on mange ce soir ? », « idée de repas végétarien », « menu de la semaine »
+  if (has(/\b(on mange|manger|repas|diner|dejeuner|recette|cuisiner|menu de la semaine|quoi preparer)\b/) && !has(/\b(ajoute|rajoute|note|minuteur|minuterie|alarme|reveil|reveille)\b/)){
+    showTab('memos');
+    if (has(/\bsemaine\b/)){ makeWeek(); const n = MEAL.week.ids.map(recipe); return say('Menu de la semaine : ' + n.map(r => r.n).join(', ') + '.', heard); }
+    MEAL.flt = has(/\b(vege|vegetarien|sans viande)\b/) ? 'vege' : has(/\bpoisson\b/) ? 'poisson' : has(/\bviande\b/) ? 'viande' : has(/\b(rapide|vite|presse)\b/) ? 'rapide' : 'all';
+    const r = nextMeal(); if (!r) return;
+    return say(`Que diriez-vous de : ${r.n} ? Prêt en ${r.t} minutes.`, heard);
+  }
   // --- sonnerie en cours : « stop »
   if (ringing && has(/\b(stop|arrete|coupe|ok|c est bon|silence)\b/)){ stopRing(); return jvShow(heard, 'Sonnerie arrêtée.', false); }
   // --- minuteur : « minuteur 10 minutes pour les pâtes »
