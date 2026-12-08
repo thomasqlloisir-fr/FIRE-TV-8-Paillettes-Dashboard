@@ -149,58 +149,61 @@
   .stn .star.fav{opacity:1}
   #p-radios .card{overflow-y:auto}
 
-  /* Mode voiture */
-  #car{position:fixed;top:0;right:0;bottom:0;left:0;background:#05070c;z-index:30;display:none;padding:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  /* Mode voiture — style épuré : contours fins, teintes douces, boutons compacts (zones de touche ≥ 48 px) */
+  #car{position:fixed;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at top left,#111a2e 0%,#070a12 60%);z-index:30;display:none;padding:16px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:14px;user-select:none}
   body.car #car{display:grid}
   body.car .app{display:none}
-  .c-top{grid-column:1 / -1;display:flex;align-items:center;gap:20px}
-  .c-clock{font-size:76px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
-  .c-wx{font-size:40px;display:flex;align-items:center;gap:10px;min-width:0}
-  .c-wx small{font-size:17px;color:var(--muted);display:block}
-  .c-exit{margin-left:auto;width:64px;height:64px;border-radius:18px;background:var(--card);font-size:28px;border:1px solid var(--line)}
-  .c-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-  .c-lbl{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+  .c-top{grid-column:1 / -1;display:flex;align-items:center;gap:18px}
+  .c-clock{font-size:60px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .c-wx{font-size:28px;font-weight:300;display:flex;align-items:center;gap:10px;min-width:0}
+  .c-wx small{font-size:14px;color:var(--muted);display:block;font-weight:400}
+  .c-exit,.c-mic{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.05);font-size:20px;border:1px solid rgba(255,255,255,.12);color:var(--txt);flex:0 0 auto}
+  .c-exit{margin-left:8px}
+  .c-mic{margin-left:auto;border-color:rgba(79,156,255,.55);color:var(--accent)}
+  .c-mic.on{background:rgba(229,72,77,.2);border-color:var(--bad)}
+  .c-box{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .c-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
   .c-st{display:flex;align-items:center;gap:14px;min-width:0}
-  .c-st .badge{width:72px;height:72px;font-size:19px;border-radius:16px}
-  .c-st .n{font-size:28px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .c-st .s{font-size:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .c-ctrl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:auto;padding-top:14px}
-  .c-ctrl button{width:84px;height:84px;border-radius:50%;background:var(--card2);font-size:34px}
-  .c-ctrl .pp{width:112px;height:112px;background:var(--accent);color:#fff;font-size:46px}
-  .c-ev .t{font-size:26px;font-weight:700;line-height:1.2}
-  .c-ev .w{font-size:19px;color:var(--muted);margin-top:4px}
-  .c-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:auto;padding-top:14px}
-  .c-btns button{height:72px;border-radius:18px;font-size:16px;font-weight:700;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 4px;line-height:1.1;white-space:nowrap}
-  .c-btns button i{font-style:normal;font-size:24px;line-height:1}
-  .c-btns .wa{background:#1fa855;color:#fff}
-  .c-btns .sms{background:#2f80ed;color:#fff}
-  .c-lbl{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .c-pickbtn{font-size:17px;font-weight:700;background:var(--accent);color:#fff;border-radius:14px;padding:10px 16px;text-transform:none;letter-spacing:0}
-  #cPick{position:absolute;top:0;right:0;bottom:0;left:0;background:#05070c;z-index:5;display:none;flex-direction:column;padding:inherit}
+  .c-st .badge{width:54px;height:54px;font-size:15px;border-radius:14px}
+  .c-st .n{font-size:21px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-st .s{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .c-ctrl{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:auto;padding-top:14px}
+  .c-ctrl button{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:20px;color:var(--txt)}
+  .c-ctrl .pp{width:72px;height:72px;background:var(--accent);border:0;color:#fff;font-size:28px;box-shadow:0 6px 24px rgba(79,156,255,.35)}
+  .c-ev .t{font-size:21px;font-weight:600;line-height:1.25}
+  .c-ev .w{font-size:15px;color:var(--muted);margin-top:4px}
+  .c-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:14px}
+  .c-btns button{height:54px;border-radius:14px;font-size:13px;font-weight:600;letter-spacing:.01em;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--txt);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px;line-height:1.1;white-space:nowrap}
+  .c-btns button i{font-style:normal;font-size:18px;line-height:1}
+  .c-btns .go{background:rgba(47,191,113,.14);border-color:rgba(47,191,113,.45);color:#7be2a8}
+  .c-btns .wa{background:rgba(37,211,102,.1);border-color:rgba(37,211,102,.35);color:#7fe6a6}
+  .c-btns .sms{background:rgba(79,156,255,.1);border-color:rgba(79,156,255,.35);color:#9cc5ff}
+  .c-btns button[hidden]{display:none}
+  .c-pickbtn{font-size:12px;font-weight:600;background:transparent;color:var(--accent);border:1px solid rgba(79,156,255,.5);border-radius:999px;padding:6px 12px;text-transform:none;letter-spacing:.02em}
+  #cPick{position:absolute;top:0;right:0;bottom:0;left:0;background:#070a12;z-index:5;display:none;flex-direction:column;padding:inherit}
   #cPick.on{display:flex}
   .cp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-  .cp-head b{font-size:26px}
-  .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;overflow-y:auto;min-height:0;align-content:start;padding-bottom:10px}
-  .cp-st{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;min-height:84px;text-align:left}
-  .cp-st.on{border-color:var(--accent);background:#1d3157}
-  .cp-st .badge{width:58px;height:58px;font-size:16px;border-radius:14px}
-  .cp-st span{font-size:19px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .cp-sep{grid-column:1 / -1;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
-  .c-btns .go{background:var(--good);color:#04130a}
-  .c-btns button[hidden]{display:none}
+  .cp-head b{font-size:20px;font-weight:600}
+  .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;overflow-y:auto;min-height:0;align-content:start;padding-bottom:10px}
+  .cp-st{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px;min-height:60px;text-align:left;color:var(--txt)}
+  .cp-st.on{border-color:var(--accent);background:rgba(79,156,255,.12)}
+  .cp-st .badge{width:42px;height:42px;font-size:12px;border-radius:11px}
+  .cp-st span{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cp-sep{grid-column:1 / -1;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:6px}
   @media (orientation:portrait){
     #car{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
     .c-top{gap:12px}
-    .c-clock{font-size:54px}
-    .c-wx{font-size:28px;min-width:0}
-    .c-wx small{font-size:14px}
-    .c-exit{width:52px;height:52px;font-size:24px;flex:0 0 auto}
+    .c-clock{font-size:48px}
+    .c-wx{font-size:22px;min-width:0}
+    .c-wx small{font-size:12px}
   }
   @media (max-height:480px){
-    .c-clock{font-size:52px} .c-wx{font-size:28px} .c-exit{width:52px;height:52px}
-    .c-ctrl button{width:66px;height:66px;font-size:26px} .c-ctrl .pp{width:84px;height:84px;font-size:34px}
-    .c-st .badge{width:56px;height:56px} .c-st .n{font-size:22px} .c-ev .t{font-size:21px} .c-btns button{height:54px;font-size:13px} .c-btns button i{font-size:19px} .c-btns{gap:8px;padding-top:8px} .c-pickbtn{padding:7px 12px;font-size:15px}
+    .c-clock{font-size:42px} .c-wx{font-size:22px}
+    .c-ctrl button{width:48px;height:48px;font-size:18px} .c-ctrl .pp{width:60px;height:60px;font-size:24px}
+    .c-st .badge{width:44px;height:44px} .c-st .n{font-size:18px} .c-ev .t{font-size:18px} .c-box{padding:12px}
+    .c-btns button{height:48px;font-size:12px} .c-btns button i{font-size:16px} .c-btns{gap:6px;padding-top:8px}
   }
 
   /* Bus */
@@ -385,8 +388,6 @@
   #jv .pulse{width:10px;height:10px;border-radius:50%;background:var(--bad);display:none}
   #jv.listening .pulse{display:inline-block;animation:pulse 1s infinite}
   .icon-btn.mic.on{background:var(--bad);border-color:var(--bad)}
-  .c-mic{width:64px;height:64px;border-radius:18px;background:var(--accent);font-size:28px;flex:0 0 auto}
-  .c-mic.on{background:var(--bad)}
 
   /* Cadre photo */
   #frame{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;z-index:60;display:none;overflow:hidden;cursor:none}
